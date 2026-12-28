@@ -45,7 +45,7 @@ The expected TSV columns in the source data are:
 - `ncbi_tax_id_source`, `entity_type_source`
 - `ncbi_tax_id_target`, `entity_type_target`
 
-The `type` column is matched (case-insensitive) to edge labels via regex in the mapping file. The final KG looks like this:
+The adapter uses the value in the `type` column as the edge label, so it has to match an `input_label` in the schema exactly. The final KG looks like this:
 ![SKG](graph.png)
 
 ## Installation
@@ -92,12 +92,13 @@ Run this script while the Neo4j instance is stopped, to import the graph into yo
 ### BioCypher config (`config/biocypher_config.yaml`)
 
 - points schema to `config/schema_config.yaml`
+- sets the output format to CSV (`file_format: csv`); the BioCypher default, Parquet, additionally needs `pyarrow`
 - sets delimiter and array delimiter for Neo4j CSV generation
 - includes a configured `neo4j.import_call_bin_prefix` that each user has to set to their own Neo4j instance
 
 ### Schema config (`config/schema_config.yaml`)
 
-- uses `input_label` fields to map OntoWeaver output labels to schema concepts
+- uses `input_label` fields to map the labels from the adapters to schema concepts
 - defines base and inherited nodes/edges and sets edge properties
 
 ## Adapter and dataset metadata
@@ -114,9 +115,9 @@ This README structure follows BioCypher MCP guidance for adapter documentation:
 
 ## Troubleshooting
 
-- Command not found: ensure `ontoweave` is installed and on `PATH`.
+- `ModuleNotFoundError: No module named 'pyarrow'`: set `file_format: csv` in the `neo4j` section of `config/biocypher_config.yaml`, or install `pyarrow`.
 - No output produced: check `biocypher-log/` for parsing or mapping errors.
-- Unexpected edge labels: verify `type` values against regex rules in `config/protein_interactions_mapping.yaml`.
+- Unexpected edge labels: compare the values in the `type` column with the `input_label` fields in `config/schema_config.yaml`.
 - Neo4j import warnings: inspect `neo4j-admin-import-call.sh` and confirm local Neo4j binary path in `config/biocypher_config.yaml`.
 
 ## License
